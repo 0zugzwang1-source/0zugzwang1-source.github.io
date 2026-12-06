@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0zugzwang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --surface: #13151a;
+      --surface-hover: #181b22;
+      --ink: #f2f4f8;
+      --ink-muted: #98a1b2;
+      --ink-faint: #5e6678;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-hover: rgba(74, 222, 128, 0.5);
+      --accent: #4ade80;
+      --accent-soft: rgba(74, 222, 128, 0.13);
+      --radius: 14px;
+      --max-w: 1120px;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(880px 380px at 50% -100px, rgba(74, 222, 128, 0.08), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px 76px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 26px 0 24px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.16rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .filters {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.is-active {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--ink);
+    }
+
+    /* Showcase Grid */
+    .showcase {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.24s ease,
+                  background-color 0.24s ease,
+                  box-shadow 0.24s ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.9),
+                  0 0 0 1px rgba(74, 222, 128, 0.14);
+      outline: none;
+    }
+
+    /* Featured full-width cinema stage */
+    .card--featured {
+      grid-column: 1 / -1;
+    }
+
+    .media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #060709;
+      overflow: hidden;
+    }
+
+    .card--featured .media {
+      aspect-ratio: 16 / 10;
+    }
+
+    .media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    .media--bright img {
+      filter: brightness(0.95) contrast(1.02);
+    }
+
+    .card:hover .media img,
+    .card:focus-visible .media img {
+      transform: scale(1.03);
+      filter: brightness(1);
+    }
+
+    /* Featured bottom dock bar (zero overlap with board) */
+    .dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+    }
+
+    .dock-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dock-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .dock-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .dock-desc {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .dock-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card:hover .dock-action,
+    .card:focus-visible .dock-action {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06150c;
+    }
+
+    /* Regular card body */
+    .section-note {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 2px 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .section-note::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 20px 20px;
+      flex: 1;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .ext {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover .ext,
+    .card:focus-visible .ext {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06150c;
+      transform: translate(1px, -1px);
+    }
+
+    .desc {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .footer {
+      margin-top: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+    }
+
+    @media (max-width: 900px) {
+      .showcase {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 0 16px 50px;
+      }
+
+      .header {
+        padding: 20px 0 18px;
+      }
+
+      .showcase {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .card--featured .media {
+        aspect-ratio: 16 / 10;
+      }
+
+      .dock {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px 18px 18px;
+      }
+
+      .dock-title {
+        font-size: 1.24rem;
+      }
+
+      .dock-desc {
+        font-size: 0.88rem;
+      }
+
+      .dock-action {
+        padding: 7px 13px;
+        font-size: 0.76rem;
+      }
+
+      .content {
+        padding: 16px 18px 18px;
+      }
+
+      .footer {
+        margin-top: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <a class="logo" href="./">
+        <span class="logo-dot" aria-hidden="true"></span>
+        <span id="site-name"></span>
+      </a>
+      <nav class="filters" id="filters" aria-label="분류"></nav>
+    </header>
+
+    <main class="showcase" id="showcase"></main>
+
+    <footer class="footer">
+      <span id="footer-name"></span>
+      <span id="footer-count"></span>
+    </footer>
+  </div>
+
+  <script>
+    // 사이트 이름 및 수수께끼 묶음 소개 설정
+    const SITE = {
+      name: '0zugzwang',
+      riddleNote: '검색 없이 풀 수 있는 수수께끼, 꼭 도전해 보세요!',
+    };
+
+    // 작품 목록: 항목 하나만 추가하면 카드와 필터가 자동으로 생성됩니다.
+    const WORKS = [
+      {
+        title: '증강 알까기',
+        url: 'https://augalkkagi.com',
+        description: '증강을 골라 판을 뒤집는 알까기, 비정상적인 플레이를 경험해보세요!',
+        thumb: './thumbs/augalkkagi.png',
+        category: '게임',
+        featured: true,
+      },
+      {
+        title: '상자 게임',
+        url: 'https://0zugzwang1-source.github.io/box_game/',
+        thumb: './thumbs/box-game.png',
+        category: '수수께끼',
+        brightThumb: true,
+      },
+      {
+        title: '말소리에 묻힌 수수께끼',
+        url: 'https://0zugzwang1-source.github.io/labyrinth-quiz/',
+        thumb: './thumbs/labyrinth-quiz.png',
+        category: '수수께끼',
+      },
+      {
+        title: '앨리스의 수수께끼',
+        url: 'https://0zugzwang1-source.github.io/alice_riddle/',
+        thumb: './thumbs/alice-riddle.png',
+        category: '수수께끼',
+      },
+    ];
+
+    document.title = SITE.name;
+    document.getElementById('site-name').textContent = SITE.name;
+    document.getElementById('footer-name').textContent = SITE.name;
+
+    const categories = ['전체', ...new Set(WORKS.map((w) => w.category).filter(Boolean))];
+    let activeCategory = '전체';
+
+    const filtersEl = document.getElementById('filters');
+    const showcaseEl = document.getElementById('showcase');
+    const countEl = document.getElementById('footer-count');
+
+    function hostOf(url) {
+      try {
+        return new URL(url).host;
+      } catch {
+        return url;
+      }
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = '';
+      categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-btn' + (cat === activeCategory ? ' is-active' : '');
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderFilters();
+          renderWorks();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderWorks() {
+      const list = activeCategory === '전체'
+        ? WORKS
+        : WORKS.filter((w) => w.category === activeCategory);
+
+      countEl.textContent = `${list.length} / ${WORKS.length}`;
+      showcaseEl.innerHTML = '';
+
+      let riddleNoteShown = false;
+
+      list.forEach((work) => {
+        if (!riddleNoteShown && work.category === '수수께끼' && SITE.riddleNote) {
+          riddleNoteShown = true;
+          const note = document.createElement('p');
+          note.className = 'section-note';
+          note.textContent = SITE.riddleNote;
+          showcaseEl.appendChild(note);
+        }
+
+        const isFeatured = Boolean(work.featured) && activeCategory === '전체';
+        const card = document.createElement('a');
+        card.className = 'card' + (isFeatured ? ' card--featured' : '');
+        card.href = work.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+
+        const mediaClass = 'media' + (work.brightThumb ? ' media--bright' : '');
+
+        if (isFeatured) {
+          card.innerHTML = `
+            <div class="${mediaClass}">
+              <img src="${work.thumb}" alt="${work.title} 미리보기" loading="eager" />
+            </div>
+            <div class="dock">
+              <div class="dock-left">
+                <div class="dock-head">
+                  <span class="pill">MAIN</span>
+                  <h1 class="dock-title">${work.title}</h1>
+                </div>
+                ${work.description ? `<p class="dock-desc">${work.description}</p>` : ''}
+              </div>
+              <span class="dock-action">${hostOf(work.url)} ↗</span>
+            </div>
+          `;
+        } else {
+          const descHtml = work.description ? `<p class="desc">${work.description}</p>` : '';
+          card.innerHTML = `
+            <div class="${mediaClass}">
+              <img src="${work.thumb}" alt="${work.title} 미리보기" loading="lazy" />
+            </div>
+            <div class="content">
+              <div class="title-row">
+                <h2 class="title">${work.title}</h2>
+                <span class="ext" aria-hidden="true">↗</span>
+              </div>
+              ${descHtml}
+            </div>
+          `;
+        }
+
+        showcaseEl.appendChild(card);
+      });
+    }
+
+    renderFilters();
+    renderWorks();
+  </script>
+</body>
+</html>
